@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaaniAI Enterprise Knowledge &amp; Decision Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+header{padding:28px 20px 10px;text-align:center}h1{margin:0;font-size:30px}.muted{color:#94a3b8;font-size:13px}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav button{background:#1e293b;color:#cbd5e1}nav button.on{background:#2563eb;color:#fff}
+main{max-width:980px;margin:0 auto;padding:10px 20px 40px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;margin:12px 0}
+button,select,input{font:inherit;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;padding:10px 14px}
+button{background:#2563eb;border:0;color:#fff;cursor:pointer}button.alt{background:#334155}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #334155;text-align:left;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.kpi{font-size:32px;font-weight:700;color:#38bdf8}
+.tab{display:none}.tab.on{display:block}.step{padding:6px 10px;border-left:3px solid #334155;margin:4px 0;font-size:13px;color:#94a3b8}.step.done{border-color:#22c55e;color:#e2e8f0}
+.me{color:#7dd3fc}.bot{color:#86efac}
+</style></head><body>
+<header><h1>🎙️ VaaniAI Enterprise Agent</h1>
+<div class="muted">Voice-powered Knowledge &amp; Decision Agent · Manufacturing &amp; Field Operations</div></header>
+<nav><button class="on" data-t="home">Overview</button><button data-t="voice">Voice Agent</button><button data-t="kb">Knowledge</button><button data-t="an">Analytics</button></nav>
+<main>
+<section class="tab on" id="home">
+ <div class="card"><b>Problem:</b> workers lose 15-30 minutes searching manuals, SOPs, tickets and inventory before acting, and most of that knowledge is in English.<br><br>
+ <b>Solution:</b> speak in Hinglish, Hindi, Telugu or Tamil, get a grounded answer with sources, confirm by voice, and the agent raises the ticket.</div>
+ <div class="grid"><div class="card"><b>Users</b><br><span class="muted">Plant operators, maintenance engineers, field technicians, regional supervisors</span></div>
+ <div class="card"><b>Setting</b><br><span class="muted">Plant floor and field sites: hands busy, noisy, no keyboard</span></div>
+ <div class="card"><b>Action path</b><br><span class="muted">Voice → language ID → retrieval → read-back → Ticket API</span></div></div>
+ <div class="card muted">Example: “Machine 12 vibration zyada hai, last maintenance history batao aur service ticket create karo.”<br><br><button onclick="go('voice')">Start Agent</button></div>
+</section>
+
+<section class="tab" id="voice">
+ <div class="card">
+  <select id="lang"><option value="auto">Auto-detect</option><option value="en">English</option><option value="hi">हिन्दी / Hinglish</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option></select>
+  <button id="mic">🎙️ Start Voice</button> <button class="alt" id="stop">✋ Interrupt</button>
+  <div class="muted" id="status" style="margin:8px 0">Ready. No microphone? Type below or tap an example.</div>
+  <div style="display:flex;gap:8px"><input id="txt" style="flex:1" placeholder="Type or speak…"><button id="send">Send</button></div>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="alt ex">Machine 12 vibration zyada hai, last maintenance history batao aur service ticket create karo</button>
+  <button class="alt ex">Machine 12 కి vibration issue ఉంది</button><button class="alt ex">yes</button><button class="alt ex">avunu</button></div>
+ </div>
+ <div class="card" id="chat" style="min-height:130px"><span class="muted">Waiting for speech…</span></div>
+ <div class="grid">
+  <div class="card"><div class="muted">Response latency</div><div class="kpi" id="lat">–</div></div>
+  <div class="card"><div class="muted">Detected language</div><div class="kpi" id="dl" style="font-size:22px">–</div></div>
+  <div class="card"><div class="muted">Agent trace</div><div id="trace"><div class="step">Language ID</div><div class="step">Cross-language retrieval</div><div class="step">Grounded answer + citations</div><div class="step">Spoken read-back</div><div class="step">Ticket API action</div></div></div></div>
+ <div class="card"><b>Sources cited</b><div class="muted" id="src">–</div></div>
+</section>
+
+<section class="tab" id="kb">
+ <div class="card"><table><tr><th>Source</th><th>Type</th><th>Language</th><th>Status</th></tr>
+ <tr><td>Maintenance Manuals</td><td>PDF</td><td>English</td><td>🟢 Connected</td></tr>
+ <tr><td>Support Tickets</td><td>Ticketing</td><td>English / Hinglish</td><td>🟢 Connected</td></tr>
+ <tr><td>Service History</td><td>CMMS</td><td>English</td><td>🟢 Connected</td></tr>
+ <tr><td>Inventory Database</td><td>SQL</td><td>English</td><td>🟢 Connected</td></tr>
+ <tr><td>Plant SOP Documents</td><td>PDF</td><td>Hindi</td><td>🟢 Connected</td></tr>
+ <tr><td>Internal Wiki</td><td>Wiki</td><td>Telugu</td><td>🟢 Connected</td></tr></table></div>
+ <div class="card"><b>Cross-language search</b> <span class="muted">(try bearing, vibration, వైబ్రేషన్, कंपन)</span><br><input id="q" style="width:100%;margin-top:8px" placeholder="Search all sources…"><div id="res" style="margin-top:10px"></div></div>
+ <div class="card"><b>Tickets raised by voice</b> <button class="alt" id="clr" style="float:right">Clear</button><table id="tk"></table></div>
+</section>
+
+<section class="tab" id="an">
+ <p class="muted">Target figures are planning assumptions for a pilot, not measured results. Session figures come from your usage of the Voice Agent.</p>
+ <div class="grid"><div class="card"><div class="kpi">&lt;1.5 s</div>Target latency</div><div class="card"><div class="kpi">90%+</div>Target task completion</div><div class="card"><div class="kpi">~65%</div>Assumed search-time reduction</div><div class="card"><div class="kpi" id="cpq">–</div>Cost per query</div></div>
+ <h3>This session</h3>
+ <div class="grid"><div class="card"><div class="kpi" id="n">0</div>Queries</div><div class="card"><div class="kpi" id="al">–</div>Avg latency</div><div class="card"><div class="kpi" id="ac">0</div>Actions done</div><div class="card"><div class="kpi" id="lg" style="font-size:18px">–</div>Languages</div></div>
+ <h3>ROI calculator</h3>
+ <div class="card"><div class="grid">
+ <label class="muted">Workers<br><input id="w" type="number" value="200"></label><label class="muted">Queries/worker/day<br><input id="qd" type="number" value="6"></label>
+ <label class="muted">Minutes saved/query<br><input id="ms" type="number" value="10"></label><label class="muted">Labour ₹/hour<br><input id="lc" type="number" value="300"></label>
+ <label class="muted">Agent ₹/query<br><input id="ac2" type="number" value="8"></label></div>
+ <p>Monthly savings <b id="sv"></b> · cost <b id="co"></b> · net <b id="net"></b></p><p class="muted">Assumes 26 working days.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function go(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='kb')drawTk();if(t==='an')drawAn()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+/* ---- knowledge base (mock) ---- */
+const KB=[['MAN-12','Maintenance Manual','Vibration above 7 mm/s: check bearing and coupling alignment.'],['TKT-3391','Support Ticket','18 Oct: vibration on Machine 12, bearing re-greased.'],['TKT-3517','Support Ticket','2 Nov: vibration again on Machine 12.'],['SVC-HIST','Service History','12 Nov: coupling realigned on Machine 12.'],['WIKI-TE','Wiki (Telugu)','బేరింగ్ అరుగుదల వల్ల వైబ్రేషన్ వస్తుంది. (Worn bearings cause vibration.)'],['SOP-HI','SOP (Hindi)','कंपन बढ़ने पर मशीन बंद करें और इंजीनियर को सूचित करें। (Stop machine and alert engineer.)'],['INV-6308','Inventory DB','Bearing 6308: 14 units in Store B.']];
+$('q').oninput=()=>{let q=$('q').value.trim().toLowerCase();if(!q){$('res').innerHTML='';return}
+ const syn={'వైబ్రేషన్':'vibration','కంపన':'vibration','कंपन':'vibration','బేరింగ్':'bearing','बेयरिंग':'bearing'};q=syn[q]||q;
+ const h=KB.filter(k=>(k[1]+k[2]).toLowerCase().includes(q)||(q==='vibration'&&/వైబ్రేషన్|कंपन/.test(k[2]))||(q==='bearing'&&/బేరింగ్/.test(k[2])));
+ $('res').innerHTML=h.length?h.map(k=>`<p><b>${k[0]}</b> · <span class="muted">${k[1]}</span><br>${k[2]}</p>`).join(''):'<span class="muted">No match.</span>'};
+function drawTk(){const t=ls.get('vaani_tickets',[]);$('tk').innerHTML=t.length?'<tr><th>ID</th><th>Machine</th><th>Language</th><th>Created</th><th>Status</th></tr>'+t.map(x=>`<tr><td>${x.id}</td><td>${x.machine}</td><td>${x.lang}</td><td>${x.time}</td><td>${x.status}</td></tr>`).join(''):'<tr><td class="muted">No tickets yet. Create one from the Voice Agent.</td></tr>'}
+$('clr').onclick=()=>{try{localStorage.removeItem('vaani_tickets')}catch(e){}drawTk()};
+/* ---- analytics ---- */
+const f=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function calc(){const q=$('w').value*$('qd').value*26,sv=q*$('ms').value/60*$('lc').value,co=q*$('ac2').value;$('sv').textContent=f(sv);$('co').textContent=f(co);$('net').textContent=f(sv-co);$('cpq').textContent='₹'+$('ac2').value}
+['w','qd','ms','lc','ac2'].forEach(i=>$(i).oninput=calc);calc();
+function drawAn(){const lg=ls.get('vaani_log',[]);if(!lg.length)return;$('n').textContent=lg.length;$('al').textContent=Math.round(lg.reduce((a,b)=>a+b.lat,0)/lg.length)+' ms';$('ac').textContent=lg.filter(x=>x.act).length;$('lg').textContent=[...new Set(lg.map(x=>x.lang))].join(', ')}
+/* ---- voice agent ---- */
+const TXT={
+en:{ans:m=>`Machine ${m}: vibration reported twice in the last 60 days. Last service was 12 Nov, coupling realigned. Bearing 6308 is in stock. Shall I create a maintenance ticket?`,ok:(m,n)=>`Ticket ${n} created for Machine ${m}.`,no:'Okay, cancelled.',ask:'Which machine?',nopend:'Nothing to confirm. Tell me the machine number.'},
+hi:{ans:m=>`मशीन ${m} में पिछले 60 दिनों में दो बार वाइब्रेशन की शिकायत आई। आखिरी सर्विस 12 नवंबर को हुई। बेयरिंग 6308 स्टॉक में है। क्या मैं मेंटेनेंस टिकट बना दूँ?`,ok:(m,n)=>`मशीन ${m} के लिए टिकट ${n} बन गया।`,no:'ठीक है, रद्द किया।',ask:'कौन सी मशीन?',nopend:'पुष्टि के लिए कुछ नहीं है। मशीन नंबर बताइए।'},
+te:{ans:m=>`మెషిన్ ${m} కి గత 60 రోజుల్లో రెండు సార్లు వైబ్రేషన్ సమస్య నమోదైంది. చివరి సర్వీస్ నవంబర్ 12న జరిగింది. బేరింగ్ 6308 స్టాక్‌లో ఉంది. మెయింటెనెన్స్ టికెట్ క్రియేట్ చేయాలా?`,ok:(m,n)=>`మెషిన్ ${m} కి టికెట్ ${n} క్రియేట్ అయింది.`,no:'సరే, రద్దు చేశాను.',ask:'ఏ మెషిన్?',nopend:'నిర్ధారించడానికి ఏమీ లేదు. మెషిన్ నంబర్ చెప్పండి.'},
+ta:{ans:m=>`மெஷின் ${m} இல் கடந்த 60 நாட்களில் இரண்டு முறை அதிர்வு பதிவானது. கடைசி சர்வீஸ் நவம்பர் 12. பேரிங் 6308 கையிருப்பில் உள்ளது. பராமரிப்பு டிக்கெட் உருவாக்கவா?`,ok:(m,n)=>`மெஷின் ${m} க்கு டிக்கெட் ${n} உருவாக்கப்பட்டது.`,no:'சரி, ரத்து செய்தேன்.',ask:'எந்த மெஷின்?',nopend:'உறுதிப்படுத்த எதுவும் இல்லை. மெஷின் எண் சொல்லுங்கள்.'}};
+const VC={en:'en-IN',hi:'hi-IN',te:'te-IN',ta:'ta-IN'},NM={en:'English',hi:'Hindi / Hinglish',te:'Telugu',ta:'Tamil'};
+const YES=/\b(yes|yeah|ok|okay|haan|ha|avunu|aamam|confirm)\b|हाँ|हां|అవును|ஆம்/i,NO=/\b(no|nahi|vaddu|cancel)\b|नहीं|వద్దు|இல்லை/i;
+let pending=null,t0=0;
+function detect(s){const p=$('lang').value;if(p!=='auto')return p;
+ if(/[\u0C00-\u0C7F]/.test(s)||/\b(cheyyi|undi|avunu|ledu|vaddu)\b/i.test(s))return'te';
+ if(/[\u0B80-\u0BFF]/.test(s))return'ta';
+ if(/[\u0900-\u097F]/.test(s)||/\b(hai|hain|batao|karo|zyada|kya|haan|nahi|mein)\b/i.test(s))return'hi';return'en'}
+function add(r,c,h){const e=$('chat');if(e.querySelector('.muted'))e.innerHTML='';e.innerHTML+=`<p><b class="${c}">${r}:</b> ${h}</p>`}
+function speak(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VC[l];speechSynthesis.speak(u)}catch(e){}}
+function trace(n){document.querySelectorAll('#trace .step').forEach((s,i)=>s.classList.toggle('done',i<n))}
+function respond(q){
+ t0=performance.now();try{speechSynthesis.cancel()}catch(e){}
+ const lang=detect(q),T=TXT[lang],m=(q.match(/(\d+)/)||[])[1];$('dl').textContent=NM[lang];add('You','me',q);trace(1);
+ let out,srcs=[],acted=false,steps=2;
+ if(pending&&YES.test(q)){const n='#MT-'+(4500+Math.floor(Math.random()*500));const tk=ls.get('vaani_tickets',[]);tk.unshift({id:n,machine:pending,time:new Date().toLocaleString(),status:'Open',lang:NM[lang]});ls.set('vaani_tickets',tk);out=T.ok(pending,n);pending=null;srcs=['Ticket API (mock) → '+n];acted=true;steps=5}
+ else if(pending&&NO.test(q)){out=T.no;pending=null}
+ else if(m){pending=m;out=T.ans(m);srcs=KB.map(k=>`${k[0]} (${k[1]})`);steps=4}
+ else out=pending?T.ask:T.nopend;
+ setTimeout(()=>{const lat=Math.round(performance.now()-t0);add('VaaniAI','bot',out);speak(out,lang);$('lat').textContent=lat+' ms';$('src').innerHTML=srcs.join('<br>')||'–';trace(steps);
+  const lg=ls.get('vaani_log',[]);lg.push({lat,lang:NM[lang],act:acted});ls.set('vaani_log',lg)},350+Math.random()*450)}
+$('send').onclick=()=>{const v=$('txt').value.trim();if(v){$('txt').value='';respond(v)}};
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>respond(b.textContent));
+$('stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('status').textContent='Interrupted: agent stopped speaking. Go ahead.'};
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='Speech recognition not supported here (try Chrome). Use typing instead.';return}
+ try{speechSynthesis.cancel()}catch(e){}
+ const r=new SR(),p=$('lang').value;r.lang=VC[p==='auto'?'en':p];
+ r.onstart=()=>$('status').textContent='Listening…';r.onerror=e=>$('status').textContent='Mic error: '+e.error+'. Type instead.';
+ r.onend=()=>{if($('status').textContent==='Listening…')$('status').textContent='Ready.'};r.onresult=e=>respond(e.results[0][0].transcript);
+ try{r.start()}catch(e){$('status').textContent='Could not start mic.'}};
+</script></body></html>
